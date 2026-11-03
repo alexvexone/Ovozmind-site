@@ -1,0 +1,49 @@
+networks:
+    app:
+
+volumes:
+    app:
+
+services:
+    app:
+        build:
+            dockerfile: ${DOCKER_PATH:-./docker}/app/Dockerfile
+        restart: always
+        working_dir: ${APP_PATH_CONTAINER:-/var/www}
+        environment:
+            TZ: ${TZ:-Asia/Tashkent}
+            PHP_IDE_CONFIG: serverName=localhost
+        networks:
+            - app
+        volumes:
+            - ${APP_PATH:-./}:${APP_PATH_CONTAINER:-/var/www}
+            - ${DOCKER_PATH:-./docker}/app/php.ini:/usr/local/etc/php/conf.d/uploads.ini
+            - ${DOCKER_PATH:-./docker}/app/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini
+            - ${DOCKER_PATH:-./docker}/app/supervisor/supervisord.conf:/etc/supervisord.conf
+            - ${DOCKER_PATH:-./docker}/app/supervisor/workers:/etc/supervisor.d
+            - ${DOCKER_PATH:-./docker}/app/cron/cron.d/root:/etc/cron.d/root
+            - ${DOCKER_PATH:-./docker}/app/logs:/var/log
+    nginx:
+        image: nginx:1.25-alpine
+        restart: always
+        networks:
+            - app
+        ports:
+            - "127.0.0.1:80:80"
+        volumes:
+            - ${APP_PATH:-./}:${APP_PATH_CONTAINER:-/var/www}
+            - ${DOCKER_PATH:-./docker}/nginx/templates:/etc/nginx/templates
+    db:
+        image: mysql:8.4
+        restart: always
+        networks:
+            - app
+        environment:
+            MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+            MYSQL_DATABASE: ${MYSQL_DATABASE}
+            MYSQL_USER: ${MYSQL_USER}
+            MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+        ports:
+            - "127.0.0.1:3306:3306"
+        volumes:
+            - ${DOCKER_PATH:-./docker}/db/.data:/var/lib/mysql
