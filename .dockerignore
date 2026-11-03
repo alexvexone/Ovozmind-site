@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+auth.json
+node_modules
+vendor
+docker/db/.data
+docker/db/.postgres18-data
+docker/db/.postgres-data
+docker/app/logs
+storage/logs/*
+.phpunit.cache

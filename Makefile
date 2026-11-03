@@ -32,5 +32,3 @@ a:
 	make docker-exec command="php artisan ${command}"
 pint:
 	make docker-exec command="./vendor/bin/pint ${files}"
-larastan:
-	make docker-exec command="./vendor/bin/phpstan analyse --memory-limit=2G ${files}"

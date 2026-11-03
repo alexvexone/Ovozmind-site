@@ -1,6 +1,6 @@
 FROM php:8.5-fpm-alpine
 
-ADD https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
+COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
 
 RUN apk --no-cache add \
     supervisor \
@@ -18,7 +18,6 @@ RUN chmod +x /usr/local/bin/install-php-extensions \
     pdo \
     pdo_pgsql  \
     pgsql \
-    mysqli \
     tokenizer \
     xml \
     gd \
@@ -37,7 +36,3 @@ RUN apk add --no-cache git nano curl iputils \
     && rm -rf /tmp/*
 
 RUN mkdir -p /var/log/supervisor
-
-#CMD ["sh", "-c", "./entrypoint.sh && /usr/bin/supervisord -c /etc/supervisord.conf"]
-
-

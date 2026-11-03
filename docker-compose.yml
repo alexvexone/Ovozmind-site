@@ -2,7 +2,7 @@ networks:
     app:
 
 volumes:
-    app:
+    redis:
 
 services:
     app:
@@ -13,6 +13,9 @@ services:
         environment:
             TZ: ${TZ:-Asia/Tashkent}
             PHP_IDE_CONFIG: serverName=localhost
+        depends_on:
+            db:
+                condition: service_healthy
         networks:
             - app
         volumes:
@@ -34,16 +37,36 @@ services:
             - ${APP_PATH:-./}:${APP_PATH_CONTAINER:-/var/www}
             - ${DOCKER_PATH:-./docker}/nginx/templates:/etc/nginx/templates
     db:
-        image: mysql:8.4
+        image: postgres:18-alpine
         restart: always
         networks:
             - app
         environment:
-            MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-            MYSQL_DATABASE: ${MYSQL_DATABASE}
-            MYSQL_USER: ${MYSQL_USER}
-            MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+            POSTGRES_DB: ${POSTGRES_DB}
+            POSTGRES_USER: ${POSTGRES_USER}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+        healthcheck:
+            test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+            interval: 5s
+            timeout: 5s
+            retries: 10
+            start_period: 10s
         ports:
-            - "127.0.0.1:3306:3306"
+            - "127.0.0.1:5432:5432"
         volumes:
-            - ${DOCKER_PATH:-./docker}/db/.data:/var/lib/mysql
+            - ${DOCKER_PATH:-./docker}/db/.postgres18-data:/var/lib/postgresql
+    redis:
+        image: redis:8-alpine
+        restart: always
+        networks:
+            - app
+        environment:
+            REDIS_PASSWORD: ${REDIS_PASSWORD}
+        command: ["sh", "-c", 'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"']
+        healthcheck:
+            test: ["CMD-SHELL", 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+            interval: 5s
+            timeout: 5s
+            retries: 10
+        volumes:
+            - redis:/data

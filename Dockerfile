@@ -1,6 +1,5 @@
-FROM php:8.4-fpm-alpine
+FROM php:8.5-fpm-alpine
 
-#ADD https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
 
 WORKDIR /var/www
@@ -24,8 +23,8 @@ RUN chmod +x /usr/local/bin/install-php-extensions \
     mbstring \
     openssl \
     pdo \
-    pdo_mysql  \
-    mysqli \
+    pdo_pgsql  \
+    pgsql \
     tokenizer \
     xml \
     gd \
@@ -36,7 +35,6 @@ RUN chmod +x /usr/local/bin/install-php-extensions \
     pcntl \
     exif
 
-# RUN install-php-extensions @composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 RUN apk add --no-cache git nano curl iputils \
@@ -54,7 +52,6 @@ COPY docker/nginx/site.conf /etc/nginx/http.d/default.conf
 COPY docker/php-fpm.conf /usr/local/etc/php-fpm.d/zz-docker.conf
 
 COPY . /var/www/
-# RUN echo "upstream php-upstream { server 127.0.0.1:9000; }" > /etc/nginx/conf.d/upstream.conf
 
 COPY docker/migrate-db.sh /var/www/migrate-db.sh
 RUN chmod +x /var/www/migrate-db.sh

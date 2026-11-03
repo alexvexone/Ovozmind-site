@@ -1,61 +1,48 @@
-# Blank template - Пустой шаблон для микросервисов на Laravel
+# Ovozmind
 
-Это API-сервис для быстрого развертывания новых сервисов, построенных на фреймворке Laravel.
+Базовый проект на Laravel 13, PHP 8.5, PostgreSQL 18 и Redis 8.
+Авторизация использует стандартный session guard `web` и Eloquent-модель `User`.
+Экраны входа, регистрации и восстановления пароля пока не реализованы.
 
-## Технологии
+## Локальный запуск
 
-*   **Фреймворк:** [Laravel 12](https://laravel.com/)
-*   **Язык:** PHP 8.3
-*   **Окружение для разработки:** Docker
-*   **Мониторинг ошибок:** [Sentry](https://sentry.multidev.uz/organizations/multi/projects/sms-gw)
+```bash
+cp .env.example .env
+cp docker/.env.example docker/.env
+docker compose --env-file docker/.env up -d --build
+docker compose --env-file docker/.env exec app composer install
+docker compose --env-file docker/.env exec app php artisan key:generate
+docker compose --env-file docker/.env exec app php artisan migrate
+```
 
-## Локальное развертывание
+В `.env` значения `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` и `REDIS_PASSWORD`
+должны совпадать с настройками `POSTGRES_*` и `REDIS_PASSWORD` в `docker/.env`.
+Имена хостов внутри Docker: `db` и `redis`. PostgreSQL доступен с хоста
+на `127.0.0.1:5432`. Приложение: http://localhost, проверка здоровья: `/up`.
 
-### Первый запуск
+PostgreSQL хранит данные в `docker/db/.postgres18-data`. Старый каталог
+`docker/db/.data` не используется и сохраняется без изменений.
+Сессии и кеш по умолчанию хранятся в файлах в `storage/framework`.
+Файлы приложения используют локальный диск, логи — `storage/logs/laravel.log`.
+Задания выполняются синхронно (`QUEUE_CONNECTION=sync`), отдельный worker
+отключён. Redis доступен как дополнительное подключение.
 
-1.  Клонируйте репозиторий
+## Фронтенд
 
-2.  Скопируйте и настройте файлы .env с переменными окружения приложения:
+Blade, Tailwind CSS и Vite. Для сборки требуется Node.js 22.12+ или 24 LTS.
 
-    ```bash
-    cp ./docker/.env.example ./docker/.env
-    cp .env.example .env
-    ```
+```bash
+npm ci
+npm run build
+```
 
-3.  **Запустите Docker:**
+## Проверки
 
-    ```bash
-    docker compose --env-file ./docker/.env up -d
-    ```
+```bash
+docker compose --env-file docker/.env exec app composer test
+docker compose --env-file docker/.env exec app vendor/bin/pint --test
+```
 
-4. **Подключитель к рабочему контейнеру app:**
-   ```bash
-   docker ps
-   docker exec -it container_id sh
-   ```
-
-3.  **Установите зависимости Composer:**
-    ```bash
-    composer i
-    ```
-
-4.  **Сгенерируйте ключ приложения:**
-    ```bash
-    php artisan key:generate
-    ```
-
-5.  **Выполните миграции базы данных:**
-    ```bash
-    php artisan migrate
-    ```
-
-### Работа с проектом
-
-    **Запуск**
-    ```bash
-    docker compose --env-file ./docker/.env up -d
-    ```
-    **Остановка**
-    ```bash
-    docker compose --env-file ./docker/.env down
-    ```
+Тесты используют SQLite в памяти, отдельный тестовый ключ и кеш в памяти;
+рабочая PostgreSQL не изменяется. Миграции и стандартный guard также проверены
+на PostgreSQL 18.
