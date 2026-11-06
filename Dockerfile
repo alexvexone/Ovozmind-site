@@ -10,6 +10,7 @@ RUN apk --no-cache add \
     supervisor \
     dcron \
     tzdata \
+    font-dejavu \
     nginx \
     netcat-openbsd \
     bash

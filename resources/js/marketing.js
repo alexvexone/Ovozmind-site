@@ -2,7 +2,6 @@ const eventNames = new Set([
   "demo_cta_clicked",
   "pilot_cta_clicked",
   "contact_form_started",
-  "contact_form_submitted",
   "language_changed",
 ]);
 let analyticsAllowed = false;
@@ -87,15 +86,19 @@ document
   });
 const menuButton = document.querySelector(".menu-toggle");
 const menu = document.querySelector("#main-navigation");
+const openMenuLabel = menuButton?.getAttribute("aria-label");
 function closeMenu() {
   menu?.classList.remove("is-open");
   menuButton?.setAttribute("aria-expanded", "false");
-  menuButton?.setAttribute("aria-label", "Открыть меню");
+  menuButton?.setAttribute("aria-label", openMenuLabel);
 }
 menuButton?.addEventListener("click", () => {
   const open = menu.classList.toggle("is-open");
   menuButton.setAttribute("aria-expanded", String(open));
-  menuButton.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
+  menuButton.setAttribute(
+    "aria-label",
+    open ? menuButton.dataset.closeLabel : openMenuLabel,
+  );
 });
 menu
   ?.querySelectorAll("a")
@@ -241,89 +244,18 @@ if (tabs.length && preview) {
     { passive: true },
   );
 }
-const form = document.querySelector("#contact-form");
+const form = document.querySelector("#contact-form[action]");
 if (form) {
-  let started = false;
-  let pending = false;
-  let submitted = false;
-  form.addEventListener("focusin", () => {
-    if (!started) {
-      started = true;
-      track("contact_form_started");
-    }
+  const email = form.elements.namedItem("email");
+  const phone = form.elements.namedItem("phone");
+
+  const updateRequiredContact = () => {
+    email.required = !phone.value.trim();
+  };
+
+  phone.addEventListener("input", updateRequiredContact);
+  form.addEventListener("focusin", () => track("contact_form_started"), {
+    once: true,
   });
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (pending || submitted) return;
-    const status = form.querySelector(".form-status");
-    const button = form.querySelector("[type=submit]");
-    const originalLabel = button.innerHTML;
-    form.querySelectorAll(".field-error").forEach((item) => {
-      item.textContent = "";
-    });
-    form
-      .querySelectorAll("[aria-invalid]")
-      .forEach((item) => item.removeAttribute("aria-invalid"));
-    status.hidden = true;
-    status.classList.remove("is-success");
-    pending = true;
-    button.disabled = true;
-    button.textContent = "Отправляем…";
-    form.setAttribute("aria-busy", "true");
-    try {
-      const response = await fetch(form.action, {
-        method: "POST",
-        body: new FormData(form),
-        headers: { Accept: "application/json" },
-        credentials: "same-origin",
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        if (response.status === 422 && data.errors) {
-          Object.entries(data.errors).forEach(([name, messages]) => {
-            const error = document.getElementById(`error-${name}`);
-            const input = form.elements.namedItem(name);
-            if (error) error.textContent = messages[0];
-            if (input && input.type !== "hidden")
-              input.setAttribute("aria-invalid", "true");
-          });
-          throw new Error(
-            data.errors.submission_token?.[0] ||
-              "Проверьте данные формы и попробуйте снова.",
-          );
-        }
-        if (response.status === 419)
-          throw new Error(
-            "Сессия истекла. Обновите страницу и повторите отправку.",
-          );
-        throw new Error(
-          data.message && response.status < 500
-            ? data.message
-            : "Не удалось принять заявку. Попробуйте позже.",
-        );
-      }
-      if (typeof data.message !== "string")
-        throw new Error(
-          "Не удалось подтвердить прием заявки. Попробуйте позже.",
-        );
-      submitted = true;
-      status.textContent = data.message;
-      status.classList.add("is-success");
-      button.textContent = "Заявка принята ✓";
-      form.reset();
-      track("contact_form_submitted");
-    } catch (error) {
-      status.textContent =
-        error instanceof TypeError
-          ? "Нет связи с сервером. Проверьте интернет и повторите отправку."
-          : error.message;
-      button.disabled = false;
-      button.innerHTML = originalLabel;
-    } finally {
-      pending = false;
-      form.removeAttribute("aria-busy");
-      status.hidden = false;
-      status.focus();
-    }
-  });
+  updateRequiredContact();
 }

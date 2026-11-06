@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\ContactLeadController;
 use App\Http\Controllers\MarketingController;
+use App\Http\Controllers\OpenGraphController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +17,8 @@ Route::prefix('{locale}')->whereIn('locale', array_keys(config('marketing.locale
     Route::get('/terms', [MarketingController::class, 'terms'])->name('terms');
 });
 
-Route::post('/contact-requests', ContactLeadController::class)->middleware('throttle:contact')->name('contact.store');
-Route::get('/sitemap.xml', fn () => response()->view('seo.sitemap')->header('Content-Type', 'application/xml'));
-Route::get('/robots.txt', fn () => response("User-agent: *\n".(config('marketing.indexable') ? "Allow: /\n" : "Disallow: /\n").'Sitemap: '.url('/sitemap.xml')."\n", 200, ['Content-Type' => 'text/plain']));
+Route::get('/og/{locale}/{page}.png', OpenGraphController::class)
+    ->whereIn('locale', array_keys(config('marketing.locales')))
+    ->whereIn('page', array_keys(config('marketing.pages')))
+    ->withoutMiddleware('web')
+    ->name('og.image');

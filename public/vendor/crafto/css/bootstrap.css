@@ -195,21 +195,16 @@ address {
   line-height: inherit;
 }
 
-ol,
-ul {
+ol {
   padding-left: 2rem;
 }
 
-ol,
-ul {
+ol {
   margin-top: 0;
   margin-bottom: 1rem;
 }
 
-ol ol,
-ul ul,
-ol ul,
-ul ol {
+ol ol {
   margin-bottom: 0;
 }
 
@@ -291,13 +286,11 @@ button {
 
 button,
 [type=button],
-[type=reset],
 [type=submit] {
   -webkit-appearance: button;
 }
 button:not(:disabled),
 [type=button]:not(:disabled),
-[type=reset]:not(:disabled),
 [type=submit]:not(:disabled) {
   cursor: pointer;
 }
@@ -309,6 +302,13 @@ button:not(:disabled),
 
 textarea {
   resize: vertical;
+}
+
+fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
 }
 
 ::-webkit-datetime-edit-fields-wrapper,
@@ -584,7 +584,7 @@ summary {
  :not(.btn-check) + .btn:active:focus-visible, .btn:first-child:active:focus-visible {
   box-shadow: var(--bs-btn-focus-box-shadow);
 }
-.btn:disabled, .btn.disabled {
+.btn:disabled, .btn.disabled, fieldset:disabled .btn {
   color: var(--bs-btn-disabled-color);
   pointer-events: none;
   background-color: var(--bs-btn-disabled-bg);

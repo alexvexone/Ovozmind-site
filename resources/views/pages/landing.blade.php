@@ -13,5 +13,5 @@
     <x-marketing.security />
     <x-marketing.faq />
     <x-marketing.final-cta />
-    <x-marketing.contact-form :submission-token="$submissionToken" />
+    <x-marketing.contact-form :crm-form-url="$crmFormUrl" />
 @endsection

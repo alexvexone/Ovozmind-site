@@ -5,7 +5,8 @@ COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /u
 RUN apk --no-cache add \
     supervisor \
     dcron \
-    tzdata
+    tzdata \
+    font-dejavu
 
 RUN chmod +x /usr/local/bin/install-php-extensions \
     && install-php-extensions \

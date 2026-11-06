@@ -2,34 +2,50 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Str;
+use App\Support\MarketingSeo;
 use Illuminate\View\View;
 
 class MarketingController extends Controller
 {
-    public function landing(Request $request): View
+    public function landing(): View
     {
-        return view('pages.landing', [
-            'page' => 'landing',
-            'title' => 'Контроль качества звонков контакт-центра — Ovozmind AI',
-            'description' => 'Оценка звонков по стандартам вашей компании, аналитика причин обращений и отчёты по операторам. Распознавание русской и узбекской речи.',
-            'submissionToken' => Crypt::encryptString(json_encode([
-                'id' => (string) Str::uuid(),
-                'session' => hash('sha256', $request->session()->token()),
-                'issued_at' => now()->timestamp,
-            ])),
-        ]);
+        $url = config('marketing.crm_form_url');
+        $parts = is_string($url) && filter_var($url, FILTER_VALIDATE_URL) ? parse_url($url) : [];
+        $canSubmit = ($parts['scheme'] ?? null) === 'https'
+            && ! isset($parts['user'])
+            && ! isset($parts['pass'])
+            && (! app()->isProduction() || config('marketing.legal.privacy_approved'));
+
+        return $this->page('landing')->with('crmFormUrl', $canSubmit ? $url : null);
     }
 
     public function privacy(): View
     {
-        return view('pages.privacy', ['page' => 'privacy', 'title' => 'Политика конфиденциальности — Ovozmind AI', 'description' => 'Как обрабатываются данные из формы заявки Ovozmind AI.']);
+        return $this->page('privacy');
     }
 
     public function terms(): View
     {
-        return view('pages.terms', ['page' => 'terms', 'title' => 'Условия использования — Ovozmind AI', 'description' => 'Условия использования информационного сайта Ovozmind AI.']);
+        return $this->page('terms');
+    }
+
+    private function page(string $page): View
+    {
+        $metadata = config('marketing.pages.'.$page);
+        $locale = app()->getLocale();
+        $indexableLocales = MarketingSeo::indexableLocales($page);
+        $indexable = in_array($locale, $indexableLocales, true);
+
+        return view('pages.'.$page, [
+            'page' => $page,
+            'title' => __($metadata['title']),
+            'description' => __($metadata['description']),
+            'languageTag' => MarketingSeo::languageTag($locale),
+            'indexable' => $indexable,
+            'canonical' => MarketingSeo::url($page, ['locale' => $locale]),
+            'alternateUrls' => $indexable ? MarketingSeo::alternateUrls($page, $indexableLocales) : [],
+            'ogImage' => MarketingSeo::url('og.image', ['locale' => $locale, 'page' => $page]),
+            'siteUrl' => MarketingSeo::url('landing', ['locale' => 'ru']),
+        ]);
     }
 }

@@ -2,12 +2,30 @@
 
 return [
     'locales' => ['ru' => 'RU', 'uz' => 'UZ', 'en' => 'EN'],
-    // Copy remains Russian until the editorial and translation pass is complete.
-    'content_locale' => 'ru',
-    'translated_locales' => ['ru'],
-    'indexable' => env('MARKETING_INDEXABLE', false),
+    'translated_locales' => ['ru', 'uz', 'en'],
+    'og_locales' => ['ru' => 'ru_RU', 'uz' => 'uz_UZ', 'en' => 'en_US'],
+    'indexable' => env('MARKETING_INDEXABLE', true),
     'contact_email' => env('MARKETING_CONTACT_EMAIL'),
     'contact_phone' => env('MARKETING_CONTACT_PHONE'),
+    'crm_form_url' => env('CRM_FORM_URL'),
+    'og_font_path' => env('OG_FONT_PATH', '/usr/share/fonts/dejavu/DejaVuSans.ttf'),
+    'pages' => [
+        'landing' => [
+            'title' => 'Контроль качества звонков контакт-центра — Ovozmind AI',
+            'description' => 'Оценка звонков по стандартам вашей компании, аналитика причин обращений и отчёты по операторам. Распознавание русской и узбекской речи.',
+            'og_title' => 'Контроль качества звонков',
+        ],
+        'privacy' => [
+            'title' => 'Политика конфиденциальности — Ovozmind AI',
+            'description' => 'Как обрабатываются данные из формы заявки Ovozmind AI.',
+            'og_title' => 'Политика конфиденциальности',
+        ],
+        'terms' => [
+            'title' => 'Условия использования — Ovozmind AI',
+            'description' => 'Условия использования информационного сайта Ovozmind AI.',
+            'og_title' => 'Условия использования',
+        ],
+    ],
     'legal' => [
         'name' => env('LEGAL_COMPANY_NAME'),
         'address' => env('LEGAL_COMPANY_ADDRESS'),
@@ -16,10 +34,6 @@ return [
         'policy_version' => env('LEGAL_POLICY_VERSION', 'draft-2026-11'),
         'privacy_approved' => env('LEGAL_PRIVACY_APPROVED', false),
         'terms_approved' => env('LEGAL_TERMS_APPROVED', false),
-    ],
-    'leads' => [
-        'recipient' => env('LEADS_NOTIFICATION_EMAIL'),
-        'queue_connection' => env('LEADS_QUEUE_CONNECTION', 'database'),
     ],
     'analytics' => [
         'ga4_id' => env('GA4_ID'),

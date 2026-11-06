@@ -24,4 +24,5 @@ yarn-error.log
 /docker/app/logs
 *.log
 *.txt
+!/public/robots.txt
 /auth.json

@@ -64,7 +64,12 @@ docker compose --env-file docker/.env exec -e XDEBUG_MODE=off app php artisan mi
 `npm run build` сначала сокращает CSS Crafto до используемых селекторов. Node.js 22.12+ обязателен. На машине с Node 20 можно временно использовать `npm exec --yes --package=node@22 -- node /usr/local/lib/node_modules/npm/bin/npm-cli.js run build`.
 В CLI отключение Xdebug через `XDEBUG_MODE=off` предотвращает ожидание debug-клиента.
 
-Форма сохраняет заявки в `contact_leads`. Без SMTP уведомления пропускаются с записью состояния, сами лиды сохраняются. Для писем нужен отдельный worker очереди `leads`. Форма в production требует утвержденной политики. Для локальной проверки форма доступна до её утверждения.
+Форма отправляет заявку напрямую на публичный HTTPS-адрес из `CRM_FORM_URL`. Для production настройте утверждение политики `LEGAL_PRIVACY_APPROVED=true`. Сопоставление полей описано в [документации](docs/marketing.md).
 
-Архитектура, очередь, локализация, SEO, согласие на аналитику и перечень настроек перед запуском: [docs/marketing.md](docs/marketing.md).
-Настройки добавлены в `.env.example`; существующий `.env` не менялся. Инструкции выше об общей очереди sync сохраняются: почтовые уведомления лендинга используют отдельное подключение `LEADS_QUEUE_CONNECTION=database`.
+Для генерации `public/robots.txt` и `public/sitemap.xml` задайте `APP_URL` и `MARKETING_INDEXABLE`, затем выполните:
+
+```bash
+docker compose --env-file docker/.env exec -e XDEBUG_MODE=off app php artisan sitemap:generate
+```
+
+Для рендера OG в Docker пересоберите образ приложения, чтобы установить шрифт DejaVu.

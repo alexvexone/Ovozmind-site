@@ -1195,9 +1195,6 @@ body.ovozmind {
   border-color: var(--ink);
   outline: 2px solid rgb(44 46 60 / 12%);
 }
-.contact-form [aria-invalid="true"] {
-  border-color: var(--danger) !important;
-}
 .contact-form input::placeholder,
 .contact-form textarea::placeholder {
   color: #838590 !important;
@@ -1246,46 +1243,7 @@ body.ovozmind {
 }
 .contact-form button:disabled {
   opacity: 0.6;
-  cursor: wait;
-}
-.field-error {
-  display: block;
-  color: var(--danger);
-  font-size: 10px;
-  line-height: 1.6;
-  margin-top: 5px;
-}
-.field-error:empty {
-  display: none;
-}
-.form-status {
-  background: #fff2f1;
-  border: 1px solid #f2d0cd;
-  color: var(--danger);
-  border-radius: 8px;
-  font-size: 13px;
-  padding: 14px;
-  margin-bottom: 25px;
-}
-.form-status p {
-  margin: 0;
-}
-.form-status ul {
-  margin-bottom: 0;
-  padding-left: 18px;
-}
-.form-status.is-success {
-  background: #eef9f3;
-  border-color: #cce5d5;
-  color: var(--success);
-}
-.honeypot {
-  position: absolute;
-  left: -10000px;
-  top: 0;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
+  cursor: not-allowed;
 }
 .site-footer {
   padding: 65px 0 25px;

@@ -1,4 +1,4 @@
-<section id="industries" class="section-space surface-section"><div class="container"><x-marketing.section-heading eyebrow="Отраслевые решения" title="Задачи контроля качества по отраслям" description="Выберите, какие обращения анализировать и какие стандарты проверять в вашем процессе обслуживания." />
+<section id="industries" class="section-space surface-section"><div class="container"><x-marketing.section-heading :eyebrow="__('Отраслевые решения')" :title="__('Задачи контроля качества по отраслям')" :description="__('Выберите, какие обращения анализировать и какие стандарты проверять в вашем процессе обслуживания.')" />
 <div class="row g-4">
     @foreach([
         ['bank', 'Банки и финтех', 'Выясняйте, какие операции вызывают больше всего вопросов. Проверяйте полноту консультаций по вашим стандартам.', 'Карты и платежи · Переводы'],
@@ -8,6 +8,6 @@
         ['chart', 'Отделы продаж', 'Сравнивайте, как менеджеры выясняют потребность, отвечают на возражения и договариваются о следующем шаге.', 'Потребности · Причины отказов'],
         ['team', 'Контакт-центры', 'Оценивайте звонки по стандартам заказчиков и готовьте отчёты по командам и проектам.', 'Качество обслуживания · Отчётность'],
     ] as [$icon, $title, $text, $examples])
-    <div class="col-md-6 col-lg-4"><article class="industry-card"><x-marketing.icon :name="$icon" /><h3>{{ $title }}</h3><p>{{ $text }}</p><span class="industry-examples">{{ $examples }}</span><a href="#contact" class="text-link" data-scenario="{{ $title }}" data-event="pilot_cta_clicked">Обсудить внедрение <x-marketing.icon name="arrow" /></a></article></div>
+    <div class="col-md-6 col-lg-4"><article class="industry-card"><x-marketing.icon :name="$icon" /><h3>{{ __($title) }}</h3><p>{{ __($text) }}</p><span class="industry-examples">{{ __($examples) }}</span><a href="#contact" class="text-link" data-scenario="{{ $title }}" data-event="pilot_cta_clicked">{{ __('Обсудить внедрение') }} <x-marketing.icon name="arrow" /></a></article></div>
     @endforeach
 </div></div></section>

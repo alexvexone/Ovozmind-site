@@ -13,7 +13,8 @@
         "laravel-lang/lang": "^15.5",
         "laravel-lang/publisher": "^16.5",
         "laravel/framework": "^13.0",
-        "laravel/tinker": "^3.0"
+        "laravel/tinker": "^3.0",
+        "spatie/laravel-sitemap": "^8.2"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
