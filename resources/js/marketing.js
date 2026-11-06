@@ -74,16 +74,6 @@ if (consentBanner) {
     }),
   );
 }
-document
-  .querySelector("[data-reset-analytics]")
-  ?.addEventListener("click", () => {
-    try {
-      localStorage.removeItem("ovozmind.analytics");
-    } catch {
-      /* Storage may be disabled. */
-    }
-    location.reload();
-  });
 const menuButton = document.querySelector(".menu-toggle");
 const menu = document.querySelector("#main-navigation");
 const openMenuLabel = menuButton?.getAttribute("aria-label");

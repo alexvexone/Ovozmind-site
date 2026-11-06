@@ -40,12 +40,12 @@
     <link rel="stylesheet" href="{{ asset('vendor/crafto/css/application.css') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="ovozmind" data-analytics-enabled="{{ config('marketing.analytics.enabled') ? 'true' : 'false' }}" data-ga4-id="{{ config('marketing.analytics.ga4_id') }}" data-gtm-id="{{ config('marketing.analytics.gtm_id') }}">
+<body class="ovozmind" data-analytics-enabled="{{ $analyticsEnabled ? 'true' : 'false' }}" data-ga4-id="{{ config('marketing.analytics.ga4_id') }}" data-gtm-id="{{ config('marketing.analytics.gtm_id') }}">
     <a class="skip-link" href="#main">{{ __('Перейти к содержимому') }}</a>
     <x-marketing.header :page="$page" />
     <main id="main">@yield('content')</main>
     <x-marketing.footer :page="$page" />
-    @if(config('marketing.analytics.enabled') && (config('marketing.analytics.ga4_id') || config('marketing.analytics.gtm_id')))
+    @if($analyticsEnabled)
         <aside class="analytics-consent" aria-label="{{ __('Настройки аналитики') }}" hidden>
             <p>{{ __('Разрешить обезличенную аналитику посещений? Это помогает улучшать сайт.') }} <a href="{{ route('privacy') }}">{{ __('Политика конфиденциальности') }}</a></p>
             <button type="button" data-consent="accepted" class="btn btn-dark-gray">{{ __('Разрешить') }}</button>

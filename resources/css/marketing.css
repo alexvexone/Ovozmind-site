@@ -639,7 +639,14 @@ body.ovozmind {
   border-bottom: 0;
   padding-bottom: 0;
 }
+.problem-number,
+.process-index,
+.implementation-grid li > span {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .problem-number {
+  flex-shrink: 0;
   font-size: 11px;
   padding-top: 4px;
   color: var(--brand-dark);
@@ -1300,7 +1307,6 @@ body.ovozmind {
 }
 .legal-page {
   padding-block: 70px 100px;
-  max-width: 850px !important;
 }
 .legal-page > .eyebrow {
   display: block;

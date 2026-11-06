@@ -162,8 +162,15 @@ class MarketingTest extends TestCase
 
     public function test_analytics_is_not_loaded_without_configuration_and_consent(): void
     {
-        $this->get('/ru')->assertDontSee('googletagmanager.com')->assertDontSee('class="analytics-consent"', false);
-        config(['marketing.analytics.enabled' => true, 'marketing.analytics.ga4_id' => 'G-EXAMPLE']);
-        $this->get('/ru')->assertSee('class="analytics-consent"', false)->assertDontSee('<script src="https://www.googletagmanager.com', false);
+        config(['marketing.analytics.enabled' => false, 'marketing.analytics.ga4_id' => 'G-EXAMPLE', 'marketing.analytics.gtm_id' => null]);
+        $this->get('/ru/privacy')->assertDontSee('googletagmanager.com')->assertDontSee('class="analytics-consent"', false)
+            ->assertDontSee('data-reset-analytics', false);
+
+        config(['marketing.analytics.enabled' => true, 'marketing.analytics.ga4_id' => null]);
+        $this->get('/ru/privacy')->assertDontSee('class="analytics-consent"', false)->assertDontSee('data-reset-analytics', false);
+
+        config(['marketing.analytics.ga4_id' => 'G-EXAMPLE']);
+        $this->get('/ru/privacy')->assertSee('class="analytics-consent"', false)->assertDontSee('data-reset-analytics', false)
+            ->assertDontSee('<script src="https://www.googletagmanager.com', false);
     }
 }

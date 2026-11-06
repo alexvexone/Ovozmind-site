@@ -35,6 +35,7 @@ class MarketingController extends Controller
         $locale = app()->getLocale();
         $indexableLocales = MarketingSeo::indexableLocales($page);
         $indexable = in_array($locale, $indexableLocales, true);
+        $analytics = config('marketing.analytics');
 
         return view('pages.'.$page, [
             'page' => $page,
@@ -46,6 +47,7 @@ class MarketingController extends Controller
             'alternateUrls' => $indexable ? MarketingSeo::alternateUrls($page, $indexableLocales) : [],
             'ogImage' => MarketingSeo::url('og.image', ['locale' => $locale, 'page' => $page]),
             'siteUrl' => MarketingSeo::url('landing', ['locale' => 'ru']),
+            'analyticsEnabled' => $analytics['enabled'] && ($analytics['ga4_id'] || $analytics['gtm_id']),
         ]);
     }
 }
