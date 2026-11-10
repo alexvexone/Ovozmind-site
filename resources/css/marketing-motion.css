@@ -3,7 +3,11 @@
   isolation: isolate;
   overflow: clip;
   background-image:
-    linear-gradient(rgb(255 255 255 / 72%), rgb(255 255 255 / 88%)),
+    linear-gradient(
+      rgb(255 255 255 / 72%),
+      rgb(255 255 255 / 88%) calc(100% - clamp(120px, 14vw, 240px)),
+      var(--paper)
+    ),
     var(--hero-art);
 }
 .hero::before {
@@ -27,8 +31,16 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 55% 35%, rgb(253 111 99 / 13%), transparent 60%),
-    radial-gradient(ellipse at 80% 65%, rgb(176 161 223 / 15%), transparent 55%);
+    radial-gradient(
+      ellipse closest-side at 55% 35%,
+      rgb(253 111 99 / 13%),
+      transparent
+    ),
+    radial-gradient(
+      ellipse closest-side at 72% 65%,
+      rgb(176 161 223 / 15%),
+      transparent
+    );
 }
 .signal-network {
   position: absolute;
