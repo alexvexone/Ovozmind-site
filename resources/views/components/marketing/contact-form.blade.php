@@ -4,13 +4,11 @@
     <div class="container">
         <div class="row g-5">
             <div class="col-lg-5">
-                <x-marketing.section-heading :eyebrow="__('Заявка')" :title="__('Обсудите задачу вашего контакт-центра')" :description="__('Оставьте рабочий контакт и опишите, что хотите улучшить. Мы свяжемся с вами, чтобы обсудить сценарий анализа звонков.')" />
+                <x-marketing.section-heading :eyebrow="__('Заявка')" :title="__('Запросите демо для вашего контакт-центра')" :description="__('Оставьте рабочий контакт и расскажите, что хотите улучшить. Мы свяжемся с вами, чтобы согласовать демонстрацию.')" />
                 <div class="contact-detail"><span class="small-check">✓</span><span>{{ __('Выберем приоритетную задачу') }}</span></div>
                 <div class="contact-detail"><span class="small-check">✓</span><span>{{ __('Обсудим, как подключить записи') }}</span></div>
                 <div class="contact-detail"><span class="small-check">✓</span><span>{{ __('Согласуем, как оценить результат') }}</span></div>
-                @if(config('marketing.contact_email'))
-                    <a class="contact-email" href="mailto:{{ config('marketing.contact_email') }}">{{ config('marketing.contact_email') }}</a>
-                @endif
+                <x-marketing.contact-links />
             </div>
             <div class="col-lg-7">
                 <form id="contact-form" class="contact-form" method="post" @if($crmFormUrl) action="{{ $crmFormUrl }}" @endif>
@@ -36,7 +34,7 @@
                             <p id="contact-hint" class="form-hint">{{ __('Укажите хотя бы один способ связи: email или телефон.') }}</p>
                             <div class="col-12">
                                 <label for="message">{{ __('Задача контакт-центра') }} <span class="optional">{{ __('необязательно') }}</span></label>
-                                <textarea id="message" name="message" rows="3" maxlength="3000" placeholder="{{ __('Цель, объём звонков и как вы сейчас оцениваете качество') }}"></textarea>
+                                <textarea id="message" name="message" rows="3" maxlength="3000" placeholder="{{ __('Цель, объем звонков и как вы сейчас оцениваете качество') }}"></textarea>
                             </div>
                         </div>
                         <label class="consent-label" for="consent">
@@ -46,7 +44,7 @@
                         <button type="submit" class="btn btn-dark-gray btn-rounded btn-extra-large">{{ __('Отправить заявку') }} <x-marketing.icon name="arrow" /></button>
                     </fieldset>
                     @if(!$crmFormUrl)
-                        <p class="form-hint">{{ __('Приём заявок временно недоступен.') }}</p>
+                        <p class="form-hint">{{ __('Прием заявок временно недоступен.') }}</p>
                     @endif
                 </form>
             </div>

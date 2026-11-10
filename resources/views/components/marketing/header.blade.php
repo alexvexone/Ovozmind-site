@@ -9,7 +9,7 @@
                 <a class="section-link" href="{{ $sectionBase }}#{{ $anchor }}">{{ $label }}</a>
             @endforeach
             <x-marketing.languages-switcher :page="$page" />
-            <a href="{{ $sectionBase }}#contact" class="btn btn-dark-gray btn-rounded header-cta" data-event="demo_cta_clicked">{{ __('Обсудить задачу') }} <x-marketing.icon name="arrow" /></a>
+            <a href="{{ $sectionBase }}#contact" class="btn btn-dark-gray btn-rounded header-cta" data-event="demo_cta_clicked">{{ __('Заказать демо') }} <x-marketing.icon name="arrow" /></a>
         </nav>
     </div>
 </header>

@@ -6,7 +6,7 @@
                 <h1>{{ __('Контроль') }} <span class="accent-text">{{ __('качества звонков') }}</span></h1>
                 <p class="hero-description">{{ __('Ovozmind AI оценивает звонки по стандартам вашей компании. Узнайте, по каким причинам клиенты обращаются чаще всего, где операторы отклоняются от стандартов и чему их стоит обучать.') }}</p>
                 <div class="hero-actions">
-                    <a class="btn btn-dark-gray btn-rounded btn-extra-large" href="#contact" data-event="demo_cta_clicked">{{ __('Обсудить задачу') }} <x-marketing.icon name="arrow" /></a>
+                    <a class="btn btn-dark-gray btn-rounded btn-extra-large" href="#contact" data-event="demo_cta_clicked">{{ __('Заказать демо') }} <x-marketing.icon name="arrow" /></a>
                     <a class="text-link" href="#features">{{ __('Возможности платформы') }} <span>↗</span></a>
                 </div>
                 <div class="hero-points"><span><x-marketing.icon name="check" /> {{ __('Русский и узбекский') }}</span><span><x-marketing.icon name="check" /> {{ __('Ваши критерии оценки') }}</span><span><x-marketing.icon name="check" /> {{ __('Проверка по записи') }}</span></div>

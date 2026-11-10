@@ -5,14 +5,20 @@ return [
     'translated_locales' => ['ru', 'uz', 'en'],
     'og_locales' => ['ru' => 'ru_RU', 'uz' => 'uz_UZ', 'en' => 'en_US'],
     'indexable' => env('MARKETING_INDEXABLE', true),
-    'contact_email' => env('MARKETING_CONTACT_EMAIL'),
-    'contact_phone' => env('MARKETING_CONTACT_PHONE'),
+    'contact_email' => env('MARKETING_CONTACT_EMAIL', 'hello@ovozmind.ai'),
+    'contact_telegram' => env('MARKETING_CONTACT_TELEGRAM', 'ovozmindsupport'),
+    'contact_phone' => env('MARKETING_CONTACT_PHONE', '+998 99 123 45 67'),
+    'social_links' => [
+        'LinkedIn' => env('MARKETING_LINKEDIN_URL', 'https://www.linkedin.com/'),
+        'Instagram' => env('MARKETING_INSTAGRAM_URL', 'https://www.instagram.com/'),
+        'Telegram' => env('MARKETING_TELEGRAM_URL', 'https://telegram.org/'),
+    ],
     'crm_form_url' => env('CRM_FORM_URL'),
     'og_font_path' => env('OG_FONT_PATH', '/usr/share/fonts/dejavu/DejaVuSans.ttf'),
     'pages' => [
         'landing' => [
             'title' => 'Контроль качества звонков контакт-центра — Ovozmind AI',
-            'description' => 'Оценка звонков по стандартам вашей компании, аналитика причин обращений и отчёты по операторам. Распознавание русской и узбекской речи.',
+            'description' => 'Оценка звонков по стандартам вашей компании, аналитика причин обращений и отчеты по операторам. Распознавание русской и узбекской речи.',
             'og_title' => 'Контроль качества звонков',
         ],
         'privacy' => [
