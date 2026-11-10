@@ -116,6 +116,16 @@ if (sections.length) {
     activeLink?.removeAttribute("aria-current");
     current?.setAttribute("aria-current", "location");
     activeLink = current;
+
+    const hash = current?.hash ?? "";
+    const hasSectionHash = sections.some(
+      ({ link }) => link.hash === location.hash,
+    );
+    if (hash !== location.hash && (current || hasSectionHash)) {
+      const url = new URL(location.href);
+      url.hash = hash;
+      history.replaceState(history.state, "", url);
+    }
   }
 
   function scheduleSectionUpdate() {
@@ -234,6 +244,68 @@ if (tabs.length && preview) {
     { passive: true },
   );
 }
+const faqMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const faqToggles = new Map();
+document.querySelectorAll(".faq-item").forEach((item) => {
+  const summary = item.querySelector("summary");
+  const answer = item.querySelector(".faq-answer");
+  if (!answer?.animate) return;
+
+  // Native grouping closes the previous answer before it can animate.
+  item.removeAttribute("name");
+  let expanded = item.open;
+  let animation;
+
+  function finishTransition() {
+    item.open = expanded;
+    animation?.cancel();
+    animation = null;
+    summary.removeAttribute("aria-expanded");
+  }
+
+  function setExpanded(open) {
+    if (expanded === open) return;
+    expanded = open;
+    const startHeight = item.open ? answer.getBoundingClientRect().height : 0;
+    animation?.cancel();
+    summary.setAttribute("aria-expanded", String(open));
+
+    if (faqMotion.matches) {
+      finishTransition();
+      return;
+    }
+
+    // Keep the native disclosure open until its content has finished shrinking.
+    item.open = true;
+    const nextAnimation = answer.animate(
+      [
+        { height: `${startHeight}px` },
+        { height: `${open ? answer.scrollHeight : 0}px` },
+      ],
+      { duration: 260, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)", fill: "both" },
+    );
+    animation = nextAnimation;
+    nextAnimation.onfinish = () => {
+      if (animation === nextAnimation) finishTransition();
+    };
+  }
+
+  faqToggles.set(item, setExpanded);
+  summary.addEventListener("click", (event) => {
+    event.preventDefault();
+    const open = !expanded;
+    if (open) {
+      faqToggles.forEach((toggle, other) => {
+        if (other !== item) toggle(false);
+      });
+    }
+    setExpanded(open);
+  });
+  faqMotion.addEventListener("change", () => {
+    if (faqMotion.matches) finishTransition();
+  });
+});
+
 const form = document.querySelector("#contact-form[action]");
 if (form) {
   const email = form.elements.namedItem("email");

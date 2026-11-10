@@ -1,0 +1,247 @@
+/* Speech signals and restrained technical detail, in the existing brand palette. */
+.hero {
+  isolation: isolate;
+  overflow: clip;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 72%), rgb(255 255 255 / 88%)),
+    var(--hero-art);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(44 46 60 / 4%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(44 46 60 / 4%) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 78% 35%, #000, transparent 65%);
+}
+.hero-visual {
+  isolation: isolate;
+}
+.signal-field {
+  position: absolute;
+  inset: -55px -35px -35px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 55% 35%, rgb(253 111 99 / 13%), transparent 60%),
+    radial-gradient(ellipse at 80% 65%, rgb(176 161 223 / 15%), transparent 55%);
+}
+.signal-network {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.signal-connections {
+  stroke: var(--lavender);
+  stroke-width: 1;
+  opacity: 0.45;
+}
+.signal-trace {
+  stroke: var(--brand);
+  stroke-width: 1.25;
+  opacity: 0.5;
+}
+.signal-nodes circle {
+  fill: var(--paper);
+  stroke: var(--brand);
+  stroke-width: 1.5;
+}
+.signal-field .orbit {
+  border-color: rgb(176 161 223 / 16%);
+}
+.signal-label {
+  position: relative;
+  gap: 9px;
+  min-height: 30px;
+}
+.signal-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 30px;
+  margin-left: auto;
+  margin-right: 20px;
+  padding-inline: 13px;
+  border-inline: 1px solid rgb(181 62 54 / 15%);
+}
+.signal-wave i {
+  width: 2px;
+  height: var(--signal-height);
+  border-radius: 2px;
+  background: var(--brand-dark);
+  opacity: 0.65;
+}
+.floating-analysis {
+  border-color: rgb(253 111 99 / 24%);
+  box-shadow:
+    0 16px 50px rgb(44 46 60 / 8%),
+    0 0 0 5px rgb(255 255 255 / 45%);
+}
+.preview-section {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background:
+    radial-gradient(
+      ellipse at 50% 70%,
+      rgb(176 161 223 / 10%),
+      transparent 65%
+    ),
+    var(--night);
+}
+.preview-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(rgb(191 193 205 / 22%) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(transparent, #000 55%, transparent);
+}
+.preview-tabs button[aria-selected="true"] {
+  box-shadow: 0 0 0 4px rgb(176 161 223 / 12%);
+}
+.process-top::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--brand), rgb(176 161 223 / 35%));
+  transform-origin: left;
+}
+.industry-card,
+.integration-item {
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+@media (hover: hover) {
+  .industry-card:hover {
+    border-color: rgb(253 111 99 / 45%);
+    box-shadow: 0 10px 30px rgb(44 46 60 / 5%);
+  }
+  .integration-item:hover {
+    border-color: rgb(253 111 99 / 45%);
+    box-shadow: 0 4px 14px rgb(44 46 60 / 6%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Finite entrances keep the page quiet once the visitor starts reading. */
+  .motion-enter:not(.hero-visual):not(.quality-chart) {
+    animation: content-arrive 600ms var(--motion-ease) var(--reveal-delay, 0ms)
+      backwards;
+  }
+  .hero-visual.motion-enter .signal-trace,
+  .quality-chart.motion-enter .chart-line {
+    stroke-dasharray: 1;
+    animation: signal-draw 1700ms var(--motion-ease) 150ms backwards;
+  }
+  .hero-visual.motion-enter .signal-wave i {
+    animation: signal-listen 2200ms ease-in-out var(--signal-delay) backwards;
+  }
+  .hero-visual.motion-enter .floating-analysis {
+    animation: insight-arrive 900ms var(--motion-ease) 450ms backwards;
+  }
+  .quality-chart.motion-enter .chart-area {
+    animation: chart-fill 1200ms ease 350ms backwards;
+  }
+  .motion-enter .process-top::after {
+    animation: process-connect 900ms var(--motion-ease) var(--reveal-delay, 0ms)
+      backwards;
+  }
+  .motion-enter .cta-wave span {
+    animation: signal-listen 2200ms ease-in-out backwards;
+  }
+  .motion-enter .cta-wave span:nth-child(3n + 1) {
+    animation-delay: 120ms;
+  }
+  .motion-enter .cta-wave span:nth-child(3n + 2) {
+    animation-delay: 240ms;
+  }
+}
+@keyframes content-arrive {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes signal-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes signal-listen {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  25% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(0.85);
+  }
+  75% {
+    transform: scaleY(0.6);
+  }
+}
+@keyframes insight-arrive {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes chart-fill {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes process-connect {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (max-width: 991px) {
+  .signal-field {
+    inset: -25px 0 0;
+  }
+}
+@media (max-width: 575px) {
+  .signal-wave {
+    gap: 2px;
+    margin-right: 0;
+    padding-inline: 7px;
+  }
+  .signal-network {
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signal-field {
+    transform: none !important;
+  }
+}

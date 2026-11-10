@@ -2,4 +2,5 @@
 @import "tailwindcss/utilities" layer(utilities);
 @import "./tokens.css";
 @import "./marketing.css";
+@import "./marketing-motion.css";
 @source '../views/**/*.blade.php';

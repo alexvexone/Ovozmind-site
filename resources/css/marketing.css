@@ -936,18 +936,14 @@ body.ovozmind {
   letter-spacing: 0.04em;
   margin-top: 18px;
 }
+.integration-list {
+  display: grid;
+  gap: 14px;
+}
 .integration-item {
-  padding: 22px 0;
-  border-bottom: 1px solid var(--line);
-}
-.integration-item:first-child {
-  padding-top: 0;
-}
-.integration-item-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 .integration-item h3 {
   margin: 2px 0 12px;
@@ -960,22 +956,6 @@ body.ovozmind {
   font-size: 13px;
   max-width: 520px;
   margin: 0;
-}
-.integration-status {
-  white-space: nowrap;
-  font-size: 10px;
-  padding: 4px 9px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-}
-.status-in_development {
-  background: #fff8e7;
-  color: #816023;
-  border-color: #efe2bf;
-}
-.status-available {
-  background: #eaf5ef;
-  color: var(--success);
 }
 .language-section {
   background: #fff7f4;
@@ -1091,7 +1071,7 @@ body.ovozmind {
   font-size: 23px;
   transition: transform 260ms var(--motion-ease);
 }
-.faq-item[open] summary span {
+.faq-item[open] summary:not([aria-expanded="false"]) span {
   transform: rotate(45deg);
 }
 .faq-item p {
@@ -1099,25 +1079,8 @@ body.ovozmind {
   padding: 17px 40px 0 0;
   margin: 0;
 }
-@supports selector(details::details-content) and
-  (transition-behavior: allow-discrete) {
-  .faq-item::details-content {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    transition:
-      grid-template-rows 260ms var(--motion-ease),
-      opacity 260ms var(--motion-ease),
-      content-visibility 260ms allow-discrete;
-  }
-  .faq-item[open]::details-content {
-    grid-template-rows: 1fr;
-    opacity: 1;
-  }
-  .faq-answer {
-    min-height: 0;
-    overflow: hidden;
-  }
+.faq-answer {
+  overflow: hidden;
 }
 .final-cta {
   padding: 80px 0;
@@ -1969,8 +1932,5 @@ body.ovozmind {
   .menu-toggle:active,
   .feature-card:hover {
     transform: none !important;
-  }
-  .faq-item::details-content {
-    transition: none;
   }
 }

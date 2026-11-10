@@ -42,9 +42,9 @@ return [
         'enabled' => env('ANALYTICS_ENABLED', false),
     ],
     'integrations' => [
-        ['name' => 'Asterisk', 'type' => 'Телефония', 'status' => env('INTEGRATION_ASTERISK_STATUS', 'planned'), 'description' => 'Передача записей и сведений о звонках из телефонии для анализа.'],
-        ['name' => 'Bitrix24', 'type' => 'CRM', 'status' => env('INTEGRATION_BITRIX24_STATUS', 'planned'), 'description' => 'Использование сведений из CRM при анализе звонка и возврат согласованных результатов в CRM.'],
-        ['name' => 'REST API', 'type' => 'Программный импорт', 'status' => env('INTEGRATION_API_STATUS', 'in_development'), 'description' => 'Передача записей из вашей системы и проверка статуса обработки.'],
-        ['name' => 'Аудиофайлы', 'type' => 'Ручная загрузка', 'status' => env('INTEGRATION_UPLOAD_STATUS', 'in_development'), 'description' => 'Загрузка согласованной выборки записей для пилота без прямого подключения к АТС.'],
+        ['name' => 'Asterisk', 'type' => 'Телефония', 'description' => 'Передача записей и сведений о звонках из телефонии для анализа.'],
+        ['name' => 'Bitrix24', 'type' => 'CRM', 'description' => 'Использование сведений из CRM при анализе звонка и возврат согласованных результатов в CRM.'],
+        ['name' => 'REST API', 'type' => 'Программный импорт', 'description' => 'Передача записей из вашей системы и проверка статуса обработки.'],
+        ['name' => 'Аудиофайлы', 'type' => 'Ручная загрузка', 'description' => 'Загрузка согласованной выборки записей для пилота без прямого подключения к АТС.'],
     ],
 ];
