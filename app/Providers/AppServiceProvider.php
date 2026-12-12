@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
-use Google\Cloud\RecaptchaEnterprise\V1\Client\RecaptchaEnterpriseServiceClient;
+use App\Support\RecaptchaSiteVerify;
 use Illuminate\Support\ServiceProvider;
+use ReCaptcha\ReCaptcha;
+use ReCaptcha\RequestMethod;
+use ReCaptcha\RequestMethod\CurlPost;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -12,11 +15,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(RecaptchaEnterpriseServiceClient::class, fn () => new RecaptchaEnterpriseServiceClient([
-            'apiKey' => config('services.recaptcha.api_key'),
-            'transport' => 'rest',
-            'disableRetries' => true,
-        ]));
+        $this->app->bind(RequestMethod::class, fn () => new RecaptchaSiteVerify(
+            new CurlPost(ReCaptcha::SITE_VERIFY_URL_ALTERNATIVE, 5),
+        ));
     }
 
     /**

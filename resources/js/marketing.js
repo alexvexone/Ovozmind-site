@@ -312,17 +312,17 @@ async function getContactRecaptchaToken(siteKey, action) {
   let script;
   let timer;
   const verify = async () => {
-    if (!window.grecaptcha?.enterprise) {
+    if (!window.grecaptcha?.execute) {
       await new Promise((resolve, reject) => {
         script = document.createElement("script");
-        script.src = `https://www.google.com/recaptcha/enterprise.js?render=${encodeURIComponent(siteKey)}`;
+        script.src = `https://www.recaptcha.net/recaptcha/api.js?render=${encodeURIComponent(siteKey)}`;
         script.onload = resolve;
         script.onerror = () => reject(new Error("Could not load reCAPTCHA"));
         document.head.append(script);
       });
     }
 
-    const recaptcha = window.grecaptcha.enterprise;
+    const recaptcha = window.grecaptcha;
     await new Promise((resolve) => recaptcha.ready(resolve));
     return recaptcha.execute(siteKey, { action });
   };
