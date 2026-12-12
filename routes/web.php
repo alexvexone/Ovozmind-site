@@ -33,7 +33,7 @@ Route::get('/', function (Request $request) {
 Route::prefix('{locale}')->whereIn('locale', array_keys(config('marketing.locales')))->middleware('locale')->group(function () {
     Route::get('/', [MarketingController::class, 'landing'])->name('landing');
     Route::post('/contact', [MarketingController::class, 'submitContact'])
-        ->middleware('throttle:10,1,contact-form')
+        ->middleware('throttle:5,5,contact-form')
         ->name('contact.submit');
     Route::get('/privacy', [MarketingController::class, 'privacy'])->name('privacy');
     Route::get('/terms', [MarketingController::class, 'terms'])->name('terms');

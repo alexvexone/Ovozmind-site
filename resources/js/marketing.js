@@ -306,6 +306,40 @@ document.querySelectorAll(".faq-item").forEach((item) => {
   });
 });
 
+async function getContactRecaptchaToken(siteKey, action) {
+  if (!siteKey) throw new Error("Missing reCAPTCHA site key");
+
+  let script;
+  let timer;
+  const verify = async () => {
+    if (!window.grecaptcha?.enterprise) {
+      await new Promise((resolve, reject) => {
+        script = document.createElement("script");
+        script.src = `https://www.google.com/recaptcha/enterprise.js?render=${encodeURIComponent(siteKey)}`;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("Could not load reCAPTCHA"));
+        document.head.append(script);
+      });
+    }
+
+    const recaptcha = window.grecaptcha.enterprise;
+    await new Promise((resolve) => recaptcha.ready(resolve));
+    return recaptcha.execute(siteKey, { action });
+  };
+  const timeout = new Promise((_, reject) => {
+    timer = window.setTimeout(() => reject(new Error("reCAPTCHA timed out")), 10000);
+  });
+
+  try {
+    return await Promise.race([verify(), timeout]);
+  } catch (error) {
+    script?.remove();
+    throw error;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 const form = document.querySelector("#contact-form[action]");
 if (form) {
   const email = form.elements.namedItem("email");
@@ -313,6 +347,8 @@ if (form) {
   const button = form.querySelector('button[type="submit"]');
   const idleLabel = button.querySelector("[data-contact-idle]");
   const pendingLabel = button.querySelector("[data-contact-pending]");
+  const recaptchaToken = form.elements.namedItem("recaptcha_token");
+  const recaptchaError = form.querySelector("[data-recaptcha-error]");
 
   const updateRequiredContact = () => {
     email.required = !phone.value.trim();
@@ -324,14 +360,35 @@ if (form) {
   };
 
   phone.addEventListener("input", updateRequiredContact);
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     if (button.disabled) {
       event.preventDefault();
       return;
     }
     setSubmitting(true);
+    if (!recaptchaToken) return;
+
+    event.preventDefault();
+    recaptchaError.hidden = true;
+    try {
+      recaptchaToken.value = await getContactRecaptchaToken(
+        form.dataset.recaptchaSiteKey,
+        form.dataset.recaptchaAction,
+      );
+      if (form.reportValidity()) {
+        form.submit();
+        return;
+      }
+    } catch {
+      recaptchaError.hidden = false;
+      recaptchaError.focus();
+    }
+    setSubmitting(false);
   });
-  window.addEventListener("pageshow", () => setSubmitting(false));
+  window.addEventListener("pageshow", () => {
+    setSubmitting(false);
+    if (recaptchaToken) recaptchaToken.value = "";
+  });
   form.addEventListener("focusin", () => track("contact_form_started"), {
     once: true,
   });

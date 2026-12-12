@@ -22,7 +22,7 @@ class MarketingController extends Controller
     public function submitContact(ContactRequest $request, TelegramContactNotification $telegram): JsonResponse|RedirectResponse
     {
         $locale = $request->route('locale');
-        $lead = $request->validated();
+        $lead = $request->safe()->except('recaptcha_token');
         $redirect = redirect()->route('landing', ['locale' => $locale], 303)->withFragment('contact');
 
         try {

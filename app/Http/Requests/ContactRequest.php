@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Support\ContactRecaptcha;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class ContactRequest extends FormRequest
 {
@@ -10,7 +12,7 @@ class ContactRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        $rules = [
             'name' => 'required|string|max:120',
             'company' => 'required|string|max:180',
             'email' => 'bail|required_without:phone|nullable|string|max:254|email',
@@ -22,6 +24,12 @@ class ContactRequest extends FormRequest
             'utm_campaign' => 'nullable|string|max:100',
             'consent' => 'accepted',
         ];
+
+        if (config('services.recaptcha.enabled')) {
+            $rules['recaptcha_token'] = 'required|string|max:4096';
+        }
+
+        return $rules;
     }
 
     public function messages(): array
@@ -33,8 +41,24 @@ class ContactRequest extends FormRequest
             'email.email' => __('Проверьте адрес электронной почты.'),
             'phone.regex' => __('Введите номер с кодом страны, например +998 99 123 45 67.'),
             'consent.accepted' => __('Подтвердите согласие на обработку данных.'),
+            'recaptcha_token' => __('Не удалось пройти проверку reCAPTCHA. Попробуйте отправить заявку ещё раз.'),
             'max' => __('Максимальная длина — :max символов.'),
             'string' => __('Проверьте формат введённых данных.'),
+        ];
+    }
+
+    public function after(ContactRecaptcha $recaptcha): array
+    {
+        if (! config('services.recaptcha.enabled')) {
+            return [];
+        }
+
+        return [
+            function (Validator $validator) use ($recaptcha): void {
+                if ($validator->errors()->isEmpty() && ! $recaptcha->passes($this->input('recaptcha_token'), $this->getHost())) {
+                    $validator->errors()->add('recaptcha_token', __('Не удалось пройти проверку reCAPTCHA. Попробуйте отправить заявку ещё раз.'));
+                }
+            },
         ];
     }
 
