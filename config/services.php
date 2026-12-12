@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+        'chat_id' => env('TELEGRAM_CHAT_ID', '-1005856560548'), // Ovozmind AI :: Internal
+        'message_thread_id' => env('TELEGRAM_MESSAGE_THREAD_ID', '7'), // Ovozmind AI :: Internal :: Запросы
+    ],
+
 ];

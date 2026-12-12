@@ -2,21 +2,47 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ContactRequest;
+use App\Notifications\TelegramContactNotification;
 use App\Support\MarketingSeo;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
+use JsonException;
+use Telegram\Bot\Exceptions\TelegramSDKException;
 
 class MarketingController extends Controller
 {
     public function landing(): View
     {
-        $url = config('marketing.crm_form_url');
-        $parts = is_string($url) && filter_var($url, FILTER_VALIDATE_URL) ? parse_url($url) : [];
-        $canSubmit = ($parts['scheme'] ?? null) === 'https'
-            && ! isset($parts['user'])
-            && ! isset($parts['pass'])
-            && (! app()->isProduction() || config('marketing.legal.privacy_approved'));
+        return $this->page('landing');
+    }
 
-        return $this->page('landing')->with('crmFormUrl', $canSubmit ? $url : null);
+    public function submitContact(ContactRequest $request, TelegramContactNotification $telegram): JsonResponse|RedirectResponse
+    {
+        $locale = $request->route('locale');
+        $lead = $request->validated();
+        $redirect = redirect()->route('landing', ['locale' => $locale], 303)->withFragment('contact');
+
+        try {
+            $telegram->send($lead, $locale);
+        } catch (TelegramSDKException|JsonException $exception) {
+            // Transport exceptions can include the bot token in the request URL.
+            Log::warning('Telegram contact delivery failed.', ['code' => $exception->getCode()]);
+
+            $message = __('Не удалось отправить заявку. Попробуйте ещё раз.');
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $message], 503)
+                : $redirect->withErrors(['delivery' => $message])->withInput($lead);
+        }
+
+        $message = __('Заявка отправлена. Мы свяжемся с вами.');
+
+        return $request->expectsJson()
+            ? response()->json(['message' => $message])
+            : $redirect->with('contact_sent', $message);
     }
 
     public function privacy(): View

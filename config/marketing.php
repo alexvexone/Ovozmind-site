@@ -13,7 +13,6 @@ return [
         'Instagram' => env('MARKETING_INSTAGRAM_URL', 'https://www.instagram.com/'),
         'Telegram' => env('MARKETING_TELEGRAM_URL', 'https://telegram.org/'),
     ],
-    'crm_form_url' => env('CRM_FORM_URL'),
     'og_font_path' => env('OG_FONT_PATH', resource_path('fonts/dejavu/DejaVuSans.ttf')),
     'pages' => [
         'landing' => [

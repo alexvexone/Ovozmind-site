@@ -310,12 +310,28 @@ const form = document.querySelector("#contact-form[action]");
 if (form) {
   const email = form.elements.namedItem("email");
   const phone = form.elements.namedItem("phone");
+  const button = form.querySelector('button[type="submit"]');
+  const idleLabel = button.querySelector("[data-contact-idle]");
+  const pendingLabel = button.querySelector("[data-contact-pending]");
 
   const updateRequiredContact = () => {
     email.required = !phone.value.trim();
   };
+  const setSubmitting = (submitting) => {
+    button.disabled = submitting;
+    idleLabel.hidden = submitting;
+    pendingLabel.hidden = !submitting;
+  };
 
   phone.addEventListener("input", updateRequiredContact);
+  form.addEventListener("submit", (event) => {
+    if (button.disabled) {
+      event.preventDefault();
+      return;
+    }
+    setSubmitting(true);
+  });
+  window.addEventListener("pageshow", () => setSubmitting(false));
   form.addEventListener("focusin", () => track("contact_form_started"), {
     once: true,
   });

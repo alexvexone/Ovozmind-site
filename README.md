@@ -64,7 +64,7 @@ docker compose --env-file docker/.env exec -e XDEBUG_MODE=off app php artisan mi
 `npm run build` сначала сокращает CSS Crafto до используемых селекторов. Node.js 22.12+ обязателен. На машине с Node 20 можно временно использовать `npm exec --yes --package=node@22 -- node /usr/local/lib/node_modules/npm/bin/npm-cli.js run build`.
 В CLI отключение Xdebug через `XDEBUG_MODE=off` предотвращает ожидание debug-клиента.
 
-Форма отправляет заявку напрямую на публичный HTTPS-адрес из `CRM_FORM_URL`. Для production настройте утверждение политики `LEGAL_PRIVACY_APPROVED=true`. Сопоставление полей описано в [документации](docs/marketing.md).
+Форма отправляет заявки через Telegram-бота в тему супергруппы. [Настройка отправки](docs/marketing.md#форма-заявки).
 
 Для генерации `public/robots.txt` и `public/sitemap.xml` задайте `APP_URL` и `MARKETING_INDEXABLE`, затем выполните:
 

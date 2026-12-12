@@ -1207,6 +1207,28 @@ body.ovozmind {
 .contact-form #contact-hint {
   margin-top: 4px;
 }
+.contact-form .form-feedback {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border: 1px solid currentColor;
+  border-radius: 7px;
+  font-size: 13px;
+}
+.contact-form .form-feedback-success {
+  color: var(--success);
+}
+.contact-form .form-feedback-error,
+.contact-form .form-field-error {
+  color: var(--danger);
+}
+.contact-form .form-field-error {
+  margin: 5px 0 0;
+  font-size: 12px;
+}
+.contact-form input[aria-invalid="true"],
+.contact-form textarea[aria-invalid="true"] {
+  border-color: var(--danger);
+}
 .contact-form .consent-label {
   display: flex;
   align-items: flex-start;

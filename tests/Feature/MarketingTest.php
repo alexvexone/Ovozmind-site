@@ -2,9 +2,16 @@
 
 namespace Tests\Feature;
 
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Telegram\Bot\HttpClients\GuzzleHttpClient;
 use Tests\TestCase;
 
 class MarketingTest extends TestCase
@@ -145,19 +152,137 @@ class MarketingTest extends TestCase
         $this->get('/ru/privacy')->assertSee(config('app.url').'/og/ru/privacy.png', false);
     }
 
-    public function test_contact_form_posts_to_a_configured_public_https_crm(): void
+    public function test_contact_form_stays_available_when_telegram_is_unconfigured(): void
     {
-        $this->get('/ru')->assertOk()->assertSee('<fieldset disabled>', false);
-        config(['marketing.crm_form_url' => 'https://crm.example.test/forms/contact']);
-        $this->get('/ru')->assertOk()
-            ->assertSee('action="https://crm.example.test/forms/contact"', false)
-            ->assertDontSee('<fieldset disabled>', false)
-            ->assertDontSee('submission_token')
-            ->assertDontSee('name="_token"', false);
-        $this->post('/contact-requests')->assertNotFound();
+        $requests = [];
+        $this->fakeTelegram($requests, new Response(200, body: '{"ok":true,"result":{"message_id":200}}'));
+        config(['services.telegram.bot_token' => null]);
 
-        config(['marketing.crm_form_url' => 'javascript://crm.example.test/submit']);
-        $this->get('/ru')->assertSee('<fieldset disabled>', false);
+        $this->get('/ru')->assertOk()
+            ->assertSee('action="/ru/contact"', false)
+            ->assertSee('name="_token"', false);
+        $this->postJson('/ru/contact', [
+            'name' => 'Example',
+            'company' => 'Example Co',
+            'email' => 'example@example.com',
+            'consent' => '1',
+        ])->assertServiceUnavailable()
+            ->assertJsonPath('message', 'Не удалось отправить заявку. Попробуйте ещё раз.');
+        $this->assertSame([], $requests);
+    }
+
+    public function test_contact_form_sends_plain_text_to_the_configured_telegram_topic(): void
+    {
+        $requests = [];
+        $this->fakeTelegram($requests, new Response(200, body: '{"ok":true,"result":{"message_id":200}}'));
+
+        $this->followingRedirects()->post('/en/contact', [
+            'name' => 'Example <Name>',
+            'company' => 'Example Co',
+            'phone' => '(99) 123‑45‑67',
+            'scenario' => 'Support',
+            'message' => '_Text_ & details',
+            'utm_source' => 'newsletter',
+            'utm_campaign' => 'demo',
+            'consent' => '1',
+        ])->assertOk()->assertSeeText('Your inquiry was sent.');
+
+        $this->assertCount(1, $requests);
+        $request = $requests[0]['request'];
+        $this->assertSame('/bot123456:sample_bot_token/sendMessage', $request->getUri()->getPath());
+        parse_str((string) $request->getBody(), $payload);
+        $this->assertSame('-1001234567890', $payload['chat_id']);
+        $this->assertSame('42', $payload['message_thread_id']);
+        $this->assertArrayNotHasKey('parse_mode', $payload);
+        $this->assertSame("Заявка с сайта /en\nИмя: Example <Name>\nКомпания: Example Co\nТел.: +998991234567\nСценарий: Support\nUTM: newsletter / — / demo\n\n_Text_ & details", $payload['text']);
+    }
+
+    #[DataProvider('contactPhoneFormats')]
+    public function test_contact_form_validates_phone_numbers(string $phone, ?string $normalized): void
+    {
+        $requests = [];
+        $this->fakeTelegram($requests, new Response(200, body: '{"ok":true,"result":{"message_id":200}}'));
+
+        $response = $this->postJson('/ru/contact', [
+            'name' => 'Example',
+            'company' => 'Example Co',
+            'phone' => $phone,
+            'consent' => '1',
+        ]);
+
+        if ($normalized === null) {
+            $response->assertUnprocessable()->assertJsonValidationErrors('phone');
+            $this->assertSame([], $requests);
+
+            return;
+        }
+
+        $response->assertOk()->assertJsonPath('message', 'Заявка отправлена. Мы свяжемся с вами.');
+        $this->assertCount(1, $requests);
+        parse_str((string) $requests[0]['request']->getBody(), $payload);
+        $this->assertStringContainsString('Тел.: '.$normalized, $payload['text']);
+    }
+
+    public static function contactPhoneFormats(): array
+    {
+        return [
+            'Uzbek international' => ['998 99 123 45 67', '+998991234567'],
+            'international dialling prefix' => ['00 44 20 7946 0958', '+442079460958'],
+            'international with parentheses' => ['+1 (202) 555-0123', '+12025550123'],
+            'incomplete Uzbek number' => ['+998 99 123 45', null],
+            'too many digits' => ['+1234567890123456', null],
+            'letters' => ['+998 99 123 45 AB', null],
+            'unbalanced parentheses' => ['+998 (99 123 45 67', null],
+        ];
+    }
+
+    public function test_contact_form_shows_field_errors_and_keeps_safe_input(): void
+    {
+        $this->followingRedirects()->post('/ru/contact', [
+            'name' => 'Example',
+            'company' => ['invalid'],
+            'phone' => '+998 12',
+        ])->assertOk()
+            ->assertSee('aria-describedby="contact-hint contact-error-phone"', false)
+            ->assertSee('id="contact-error-consent"', false)
+            ->assertSee('value="Example"', false)
+            ->assertSee('value="+998 12"', false)
+            ->assertSeeText('Введите номер с кодом страны, например +998 99 123 45 67.');
+    }
+
+    public function test_contact_form_preserves_input_when_telegram_rejects_the_message(): void
+    {
+        $requests = [];
+        $this->fakeTelegram($requests, new Response(400, body: '{"ok":false,"error_code":400,"description":"Bad Request: message thread not found"}'));
+
+        $this->post('/ru/contact', [
+            'name' => 'Example',
+            'company' => 'Example Co',
+            'email' => 'example@example.com',
+            'consent' => '1',
+        ])->assertStatus(303)
+            ->assertRedirect('/ru#contact')
+            ->assertSessionHasErrors('delivery')
+            ->assertSessionHasInput('email', 'example@example.com')
+            ->assertSessionMissing('contact_sent');
+        $this->assertCount(1, $requests);
+    }
+
+    private function configureTelegram(): void
+    {
+        config(['services.telegram' => [
+            'bot_token' => '123456:sample_bot_token',
+            'chat_id' => '-1001234567890',
+            'message_thread_id' => '42',
+        ]]);
+    }
+
+    private function fakeTelegram(array &$requests, Response $response): void
+    {
+        $this->configureTelegram();
+        $handler = HandlerStack::create(new MockHandler([$response]));
+        $handler->push(Middleware::history($requests));
+        $this->app->instance(GuzzleHttpClient::class, new GuzzleHttpClient(new Client(['handler' => $handler])));
     }
 
     public function test_analytics_is_not_loaded_without_configuration_and_consent(): void
